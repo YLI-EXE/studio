@@ -360,6 +360,9 @@ const PHOTOS = [
   // "NOUVELLE-PHOTO.jpg",
 ];
 
+/* Nom affiché sur chaque photo : L1, L2, L3... */
+const PREFIX = "L";
+
 /* ----- build the photo windows ----- */
 const grid = document.getElementById("photos");
 const exts = [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
@@ -369,7 +372,7 @@ PHOTOS.forEach((name, i) => {
   win.className = "window photo-window";
   win.innerHTML = `
     <div class="title-bar">
-      <div class="title-bar-text">${name}</div>
+      <div class="title-bar-text">${PREFIX}${i + 1}</div>
       <div class="title-bar-controls">
         <button aria-label="Minimize"></button>
         <button aria-label="Maximize"></button>
@@ -406,7 +409,7 @@ function openViewer(i) {
   current = (i + PHOTOS.length) % PHOTOS.length;
   const shown = grid.children[current].querySelector("img").src;
   vImg.src = shown;
-  vTitle.textContent = PHOTOS[current] + " — viewer";
+  vTitle.textContent = PREFIX + (current + 1);
   viewer.classList.add("open");
 }
 function closeViewer() { viewer.classList.remove("open"); }

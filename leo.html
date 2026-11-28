@@ -10,6 +10,24 @@
   <link rel="stylesheet" href="https://unpkg.com/98.css">
 
   <style>
+    /* ===== FONT (same as the main page) =====
+       local() = police installée sur l'ordi
+       url()   = fichier de police uploadé sur GitHub (même dossier) */
+    @font-face {
+      font-family: "Octuple Max";
+      src: local("Octuple Max"), local("OctupleMax"),
+           url("octuple-max.woff2") format("woff2"),
+           url("octuple-max.ttf") format("truetype"),
+           url("octuple-max.otf") format("opentype");
+      font-display: swap;
+    }
+
+    /* Octuple Max only on: top menu + bottom "LEO.EXE — gallery" */
+    .top nav a,
+    .taskbar .task {
+      font-family: "Octuple Max", "Pixelated MS Sans Serif", Arial, sans-serif !important;
+    }
+
     /* ===== SETTINGS ===== */
     :root {
       --desktop: #008080;     /* desktop background (teal Win98) */
@@ -228,8 +246,9 @@
     <a class="logo" href="index.html">✧ <span>LEO</span>.EXE</a>
     <nav>
       <a href="index.html">news</a>
-      <a href="news.html">intro</a>
       <a href="contacts.html">about</a>
+      <a href="ania.html">fashion</a>
+      <a href="leo.html">faces</a>
       <a href="music.html">music</a>
     </nav>
   </div>
@@ -280,7 +299,8 @@
                   <summary>📁 yli.net</summary>
                   <ul>
                     <li><a href="index.html">news</a></li>
-                    <li><a href="ania.html">ania</a></li>
+                    <li><a href="ania.html">fashion</a></li>
+                    <li><a href="leo.html">faces</a></li>
                     <li><a href="music.html">music</a></li>
                   </ul>
                 </details>

@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>👽Yli's website — Leonardo</title>
+
+  <style>
+    /* ===== SETTINGS (easy to change) ===== */
+    :root {
+      --bg: #ffffff;        /* page background */
+      --text: #000000;      /* top bar text colour */
+      --gap: 0px;           /* space between photos (0 = collées, comme Temple Office) */
+      --bar: 48px;          /* height of the top bar */
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* ===== TOP BAR ===== */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--bar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      background: var(--bg);
+      z-index: 10;
+      font-size: 1.1rem;
+      font-weight: 900;
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    .top-bar a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .top-bar a:hover { text-decoration: underline; }
+
+    /* ===== GALLERY — DESKTOP: horizontal row ===== */
+    .gallery {
+      display: flex;
+      flex-direction: row;
+      gap: var(--gap);
+      height: 100vh;
+      padding: calc(var(--bar) + 10px) 20px 20px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;           /* hide scrollbar (Firefox) */
+    }
+    .gallery::-webkit-scrollbar { display: none; } /* hide scrollbar (Chrome/Safari) */
+
+    .gallery img {
+      display: block;
+      height: 100%;
+      width: auto;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    /* ===== GALLERY — MOBILE: photos stacked, full width ===== */
+    @media (max-width: 768px) {
+      .gallery {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+        padding: var(--bar) 0 0;   /* photos bord à bord, sans marge */
+        gap: 0;
+      }
+      .gallery img {
+        width: 100vw;
+        height: auto;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- TOP BAR -->
+<div class="top-bar">
+  <a href="index.html">Leonardo</a>
+  <a href="index.html">Close</a>
+</div>
+
+<!-- GALLERY -->
+<!-- To add a photo: copy one <img> line and change the src -->
+<div class="gallery">
+  <img src="P1022825.jpg" alt="Leonardo">
+  <img src="P1022860.jpg" alt="Leonardo">
+  <img src="P1022908.jpg" alt="Leonardo">
+  <img src="P1022959.jpg" alt="Leonardo">
+  <img src="leo%20harcore.jpg" alt="Leonardo">
+</div>
+
+<!-- If a photo doesn't load, try other extensions (.JPG, .jpeg, .png...) -->
+<script>
+const exts = [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
+
+document.querySelectorAll(".gallery img").forEach((img) => {
+  const original = img.getAttribute("src");
+  const base = original.replace(/\.(jpe?g|png)$/i, "");
+  let tries = exts.map((e) => base + e).filter((u) => u !== original);
+
+  img.addEventListener("error", function retry() {
+    if (tries.length) {
+      img.src = tries.shift();
+    } else {
+      console.warn("Photo introuvable :", original);
+      img.style.display = "none";
+    }
+  });
+
+  // already failed before this script ran
+  if (img.complete && img.naturalWidth === 0) {
+    img.dispatchEvent(new Event("error"));
+  }
+});
+</script>
+
+<!-- Desktop: the mouse wheel scrolls the photos sideways -->
+<script>
+const gallery = document.querySelector(".gallery");
+
+gallery.addEventListener("wheel", (e) => {
+  if (window.innerWidth <= 768) return;              // mobile: normal scroll
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    gallery.scrollLeft += e.deltaY;
+  }
+}, { passive: false });
+</script>
+
+</body>
+</html>

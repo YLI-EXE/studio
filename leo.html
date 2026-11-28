@@ -4,141 +4,452 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>👽Yli's website — Leonardo</title>
+  <title>LEO.EXE — Yli's website</title>
+
+  <!-- Windows 98 look -->
+  <link rel="stylesheet" href="https://unpkg.com/98.css">
 
   <style>
-    /* ===== SETTINGS (easy to change) ===== */
+    /* ===== SETTINGS ===== */
     :root {
-      --bg: #ffffff;        /* page background */
-      --text: #000000;      /* top bar text colour */
-      --gap: 0px;           /* space between photos (0 = collées, comme Temple Office) */
-      --bar: 48px;          /* height of the top bar */
+      --desktop: #008080;     /* desktop background (teal Win98) */
+      --neon: #39ff14;        /* cyborg green */
+      --scan: rgba(0, 0, 0, 0.12);
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * { box-sizing: border-box; }
 
     html, body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: Arial, Helvetica, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background: var(--desktop);
+      font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
     }
+
+    /* CRT scanlines over the whole screen */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--scan) 2px 3px);
+      z-index: 999;
+    }
+
+    a { color: inherit; }
 
     /* ===== TOP BAR ===== */
-    .top-bar {
-      position: fixed;
-      top: 0; left: 0; right: 0;
-      height: var(--bar);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 20px;
-      background: var(--bg);
-      z-index: 10;
-      font-size: 1.1rem;
-      font-weight: 900;
-      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
-      letter-spacing: 0;
-      text-transform: uppercase;
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #c0c0c0;
+      border-bottom: 2px solid #808080;
+      box-shadow: inset 0 1px #fff;
     }
-    .top-bar a {
-      color: var(--text);
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px;
+    }
+    .logo {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
       text-decoration: none;
     }
-    .top-bar a:hover { text-decoration: underline; }
-
-    /* ===== GALLERY — DESKTOP: horizontal row ===== */
-    .gallery {
-      display: flex;
-      flex-direction: row;
-      gap: var(--gap);
-      height: 100vh;
-      padding: calc(var(--bar) + 10px) 20px 20px;
-      overflow-x: auto;
-      overflow-y: hidden;
-      scroll-behavior: smooth;
-      scrollbar-width: none;           /* hide scrollbar (Firefox) */
+    .logo span { color: #000080; }
+    .top nav a {
+      font-size: 12px;
+      margin-left: 14px;
+      text-decoration: none;
     }
-    .gallery::-webkit-scrollbar { display: none; } /* hide scrollbar (Chrome/Safari) */
+    .top nav a:hover { text-decoration: underline; }
 
-    .gallery img {
+    .ticker {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      padding: 3px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker p {
+      display: inline-block;
+      margin: 0;
+      padding-left: 100%;
+      animation: ticker 22s linear infinite;
+    }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+
+    /* ===== LAYOUT ===== */
+    .desktop {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      padding: 18px;
+      padding-bottom: 60px;   /* room for taskbar */
+    }
+
+    /* left: file tree */
+    .side .window { position: sticky; top: 90px; }
+    .tree-view { margin: 0; }
+    .tree-view a { text-decoration: none; }
+    .tree-view a:hover { text-decoration: underline; }
+
+    /* console */
+    .console {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      text-shadow: 0 0 4px var(--neon);
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      background: var(--neon);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ===== PHOTO GRID ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .photo-window .window-body {
+      margin: 3px;
+      padding: 0;
+      background: #000;
+      cursor: zoom-in;
+    }
+    .photo-window img {
       display: block;
-      height: 100%;
-      width: auto;
-      flex-shrink: 0;
+      width: 100%;
+      height: auto;
+      filter: contrast(1.05);
+      transition: filter .2s;
+    }
+    .photo-window img:hover {
+      filter: contrast(1.15) saturate(1.2) drop-shadow(0 0 6px var(--neon));
+    }
+    .title-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ===== VIEWER (big photo) ===== */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, .75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .viewer.open { display: flex; }
+    .viewer .window { max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column; }
+    .viewer .window-body {
+      margin: 3px;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .viewer img {
+      max-width: 100%;
+      max-height: calc(92vh - 90px);
       object-fit: contain;
     }
+    .viewer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px;
+    }
 
-    /* ===== GALLERY — MOBILE: photos stacked, full width ===== */
+    /* ===== TASKBAR ===== */
+    .taskbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 4px;
+      background: #c0c0c0;
+      box-shadow: inset 0 1px #fff, 0 -1px #808080;
+    }
+    .start { font-weight: bold; min-width: 80px; }
+    .task {
+      flex: 1;
+      text-align: left;
+      max-width: 220px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .clock {
+      padding: 3px 10px;
+      font-size: 12px;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+    }
+
+    /* ===== MOBILE ===== */
     @media (max-width: 768px) {
-      .gallery {
-        flex-direction: column;
-        height: auto;
-        overflow: visible;
-        padding: var(--bar) 0 0;   /* photos bord à bord, sans marge */
-        gap: 0;
+      .desktop {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        padding-bottom: 60px;
       }
-      .gallery img {
-        width: 100vw;
-        height: auto;
-      }
+      .side .window { position: static; }
+      .top nav { display: none; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .task { display: none; }
     }
   </style>
 </head>
 
 <body>
 
-<!-- TOP BAR -->
-<div class="top-bar">
-  <a href="index.html">Leonardo</a>
-  <a href="index.html">Close</a>
+<!-- ===== TOP BAR ===== -->
+<header class="top">
+  <div class="top-row">
+    <a class="logo" href="index.html">✧ <span>LEO</span>.EXE</a>
+    <nav>
+      <a href="index.html">news</a>
+      <a href="news.html">intro</a>
+      <a href="contacts.html">about</a>
+      <a href="music.html">music</a>
+    </nav>
+  </div>
+  <div class="ticker">
+    <p>&gt;&gt; leonardo // cyborg_session // garage_shoot_06.03.2026 // hardcore.dll loaded // photos by yli // feel free to be a weirdo &lt;&lt;</p>
+  </div>
+</header>
+
+
+<!-- ===== DESKTOP ===== -->
+<main class="desktop">
+
+  <!-- LEFT: file tree -->
+  <aside class="side">
+    <div class="window">
+      <div class="title-bar">
+        <div class="title-bar-text">C:\LEO_SYSTEM</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Close" onclick="location.href='index.html'"></button>
+        </div>
+      </div>
+      <div class="window-body">
+        <ul class="tree-view">
+          <li>📁 LEO_SYSTEM
+            <ul>
+              <li>
+                <details open>
+                  <summary>📁 shootings</summary>
+                  <ul>
+                    <li><a href="#photos">🖼 garage_06.03.26</a></li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>📁 specs</summary>
+                  <ul>
+                    <li>model: LEONARDO</li>
+                    <li>type: human / cyborg</li>
+                    <li>genre: hardcore</li>
+                    <li>status: <span style="color:green">ONLINE</span></li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>📁 yli.net</summary>
+                  <ul>
+                    <li><a href="index.html">news</a></li>
+                    <li><a href="ania.html">ania</a></li>
+                    <li><a href="music.html">music</a></li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+
+  <!-- RIGHT: console + photos -->
+  <section>
+
+    <div class="window">
+      <div class="title-bar">
+        <div class="title-bar-text">cyborg_terminal.exe</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="console" id="console"></div>
+    </div>
+
+    <!-- Photos are generated from the PHOTOS list in the script below -->
+    <div class="grid" id="photos"></div>
+
+  </section>
+
+</main>
+
+
+<!-- ===== VIEWER (opens on click) ===== -->
+<div class="viewer" id="viewer">
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text" id="viewer-title">photo.jpg</div>
+      <div class="title-bar-controls">
+        <button aria-label="Close" id="viewer-close"></button>
+      </div>
+    </div>
+    <div class="window-body">
+      <img id="viewer-img" src="" alt="Leonardo">
+    </div>
+    <div class="viewer-nav">
+      <button id="prev">◀ prev</button>
+      <button id="next">next ▶</button>
+    </div>
+  </div>
 </div>
 
-<!-- GALLERY -->
-<!-- To add a photo: copy one <img> line and change the src -->
-<div class="gallery">
-  <img src="P1022825.jpg" alt="Leonardo">
-  <img src="P1022860.jpg" alt="Leonardo">
-  <img src="P1022908.jpg" alt="Leonardo">
-  <img src="P1022959.jpg" alt="Leonardo">
-  <img src="leo%20harcore.jpg" alt="Leonardo">
-</div>
 
-<!-- If a photo doesn't load, try other extensions (.JPG, .jpeg, .png...) -->
+<!-- ===== TASKBAR ===== -->
+<footer class="taskbar">
+  <button class="start" onclick="location.href='index.html'">▶ start</button>
+  <button class="task">🖼 LEO.EXE — gallery</button>
+  <div class="clock" id="clock">00:00</div>
+</footer>
+
+
 <script>
+/* =====================================================
+   📸 TES PHOTOS : ajoute / enlève des noms ici
+   (même dossier que leo.html sur GitHub)
+   ===================================================== */
+const PHOTOS = [
+  "P1035718-3.jpg",
+  "P1035752.jpg",
+  "P1022959.jpg",
+  "P1022908 (1).jpg",
+  "P1022860.jpg",
+  "P1022825.jpg",
+  "leo harcore.jpg",
+  // "NOUVELLE-PHOTO.jpg",
+];
+
+/* ----- build the photo windows ----- */
+const grid = document.getElementById("photos");
 const exts = [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
 
-document.querySelectorAll(".gallery img").forEach((img) => {
-  const original = img.getAttribute("src");
-  const base = original.replace(/\.(jpe?g|png)$/i, "");
-  let tries = exts.map((e) => base + e).filter((u) => u !== original);
+PHOTOS.forEach((name, i) => {
+  const win = document.createElement("div");
+  win.className = "window photo-window";
+  win.innerHTML = `
+    <div class="title-bar">
+      <div class="title-bar-text">${name}</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize"></button>
+        <button aria-label="Maximize"></button>
+        <button aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window-body"><img alt="Leonardo" loading="lazy"></div>`;
 
-  img.addEventListener("error", function retry() {
-    if (tries.length) {
-      img.src = tries.shift();
-    } else {
-      console.warn("Photo introuvable :", original);
-      img.style.display = "none";
-    }
+  const img = win.querySelector("img");
+  const base = name.replace(/\.(jpe?g|png)$/i, "");
+  const tries = exts.map(e => base + e).filter(u => u !== name);
+
+  // if the file doesn't load, try .JPG / .jpeg / .png...
+  img.addEventListener("error", () => {
+    if (tries.length) img.src = encodeURI(tries.shift());
+    else { console.warn("Photo introuvable :", name); win.style.display = "none"; }
   });
+  img.src = encodeURI(name);
 
-  // already failed before this script ran
-  if (img.complete && img.naturalWidth === 0) {
-    img.dispatchEvent(new Event("error"));
-  }
+  win.querySelector(".window-body").addEventListener("click", () => openViewer(i));
+  win.querySelector('[aria-label="Maximize"]').addEventListener("click", () => openViewer(i));
+  win.querySelector('[aria-label="Close"]').addEventListener("click", () => win.style.display = "none");
+
+  grid.appendChild(win);
 });
-</script>
 
-<!-- Desktop: the mouse wheel scrolls the photos sideways -->
-<script>
-const gallery = document.querySelector(".gallery");
+/* ----- viewer ----- */
+const viewer = document.getElementById("viewer");
+const vImg = document.getElementById("viewer-img");
+const vTitle = document.getElementById("viewer-title");
+let current = 0;
 
-gallery.addEventListener("wheel", (e) => {
-  if (window.innerWidth <= 768) return;              // mobile: normal scroll
-  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-    e.preventDefault();
-    gallery.scrollLeft += e.deltaY;
-  }
-}, { passive: false });
+function openViewer(i) {
+  current = (i + PHOTOS.length) % PHOTOS.length;
+  const shown = grid.children[current].querySelector("img").src;
+  vImg.src = shown;
+  vTitle.textContent = PHOTOS[current] + " — viewer";
+  viewer.classList.add("open");
+}
+function closeViewer() { viewer.classList.remove("open"); }
+
+document.getElementById("viewer-close").onclick = closeViewer;
+document.getElementById("prev").onclick = () => openViewer(current - 1);
+document.getElementById("next").onclick = () => openViewer(current + 1);
+viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+document.addEventListener("keydown", e => {
+  if (!viewer.classList.contains("open")) return;
+  if (e.key === "Escape") closeViewer();
+  if (e.key === "ArrowLeft") openViewer(current - 1);
+  if (e.key === "ArrowRight") openViewer(current + 1);
+});
+
+/* ----- cyborg terminal (typing effect) ----- */
+const lines = [
+  "> booting CYBORG_LEO.SYS ...",
+  "> scanning subject ........ LEONARDO",
+  "> location ................ garage // 06.03.2026",
+  "> inspiration.dll ......... Jonti Wild x BMTH",
+  "> loading " + PHOTOS.length + " visual files ... OK",
+  "> status: ONLINE. click a photo to open it."
+];
+const out = document.getElementById("console");
+let l = 0, c = 0;
+
+(function type() {
+  if (l >= lines.length) { out.innerHTML += '<span class="cursor">&nbsp;</span>'; return; }
+  if (c <= lines[l].length) {
+    out.textContent = lines.slice(0, l).join("\n") + (l ? "\n" : "") + lines[l].slice(0, c);
+    c++;
+    setTimeout(type, 28);
+  } else { l++; c = 0; setTimeout(type, 250); }
+})();
+
+/* ----- taskbar clock ----- */
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+tick(); setInterval(tick, 30000);
 </script>
 
 </body>

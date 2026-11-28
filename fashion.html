@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FASHION — Yli's website</title>
+
+  <!-- Windows 98 look -->
+  <link rel="stylesheet" href="https://unpkg.com/98.css">
+
+  <style>
+    /* ===== FONT (same as the main page) =====
+       local() = police installée sur l'ordi
+       url()   = fichier de police uploadé sur GitHub (même dossier) */
+    @font-face {
+      font-family: "Octuple Max";
+      src: local("Octuple Max"), local("OctupleMax"),
+           url("octuple-max.woff2") format("woff2"),
+           url("octuple-max.ttf") format("truetype"),
+           url("octuple-max.otf") format("opentype");
+      font-display: swap;
+    }
+
+    /* Octuple Max only on: top menu + bottom "FASHION.EXE" */
+    .top nav a,
+    .taskbar .task {
+      font-family: "Octuple Max", "Pixelated MS Sans Serif", Arial, sans-serif !important;
+    }
+
+    /* ===== SETTINGS ===== */
+    :root {
+      --desktop: #008080;     /* desktop background (teal Win98) */
+      --neon: #39ff14;        /* cyborg green */
+      --scan: rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--desktop);
+      font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    }
+
+    /* CRT scanlines over the whole screen */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--scan) 2px 3px);
+      z-index: 999;
+    }
+
+    a { color: inherit; }
+
+    /* ===== TOP BAR ===== */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #c0c0c0;
+      border-bottom: 2px solid #808080;
+      box-shadow: inset 0 1px #fff;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px;
+    }
+    .logo {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .logo span { color: #000080; }
+    .top nav a {
+      font-size: 12px;
+      margin-left: 14px;
+      text-decoration: none;
+    }
+    .top nav a:hover { text-decoration: underline; }
+
+    .ticker {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      padding: 3px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker p {
+      display: inline-block;
+      margin: 0;
+      padding-left: 100%;
+      animation: ticker 22s linear infinite;
+    }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+
+    /* ===== LAYOUT ===== */
+    .desktop {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      padding: 18px;
+      padding-bottom: 60px;   /* room for taskbar */
+    }
+
+    /* left: file tree */
+    .side .window { position: sticky; top: 90px; }
+    .tree-view { margin: 0; }
+    .tree-view a { text-decoration: none; }
+    .tree-view a:hover { text-decoration: underline; }
+
+    /* console */
+    .console {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      text-shadow: 0 0 4px var(--neon);
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      background: var(--neon);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ===== README (Notepad) ===== */
+    .readme { margin-top: 18px; }
+    .readme-body {
+      margin: 3px;
+      padding: 12px 14px;
+      background: #fff;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+      font-size: 13px;
+      line-height: 1.55;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .readme-body p { margin: 0 0 10px; }
+
+    /* ===== PHOTO GRID ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .photo-window .window-body {
+      margin: 3px;
+      padding: 0;
+      background: #000;
+      cursor: zoom-in;
+    }
+    .photo-window img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: contrast(1.05);
+      transition: filter .2s;
+    }
+    .photo-window img:hover {
+      filter: contrast(1.15) saturate(1.2) drop-shadow(0 0 6px var(--neon));
+    }
+    .title-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ===== VIEWER (big photo) ===== */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, .75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .viewer.open { display: flex; }
+    .viewer .window { max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column; }
+    .viewer .window-body {
+      margin: 3px;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .viewer img {
+      max-width: 100%;
+      max-height: calc(92vh - 90px);
+      object-fit: contain;
+    }
+    .viewer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px;
+    }
+
+    /* ===== TASKBAR ===== */
+    .taskbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 4px;
+      background: #c0c0c0;
+      box-shadow: inset 0 1px #fff, 0 -1px #808080;
+    }
+    .start { font-weight: bold; min-width: 80px; }
+    .task {
+      flex: 1;
+      text-align: left;
+      max-width: 220px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .clock {
+      padding: 3px 10px;
+      font-size: 12px;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+    }
+
+    /* ===== BURGER MOBILE (même rendu que index / contact) ===== */
+    .burger98 { display: none; }
+    .menu98, .menu98-overlay { display: none; }
+
+    @media (max-width: 768px) {
+      .burger98 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        position: fixed;
+        top: 12px; right: 12px;
+        z-index: 3000;
+        width: 46px; height: 46px;
+        min-width: 0; min-height: 0;
+        padding: 0;
+        font-size: 26px;
+        line-height: 1;
+        color: #00ccff;
+        background: rgba(0,0,0,.75);
+        border: 2px solid lime;
+        box-shadow: 0 0 12px rgba(0,255,0,.5);
+        cursor: pointer;
+        transition: transform .3s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .burger98:focus { outline: none; }
+      .burger98.active { transform: rotate(90deg); }
+
+      /* dark overlay */
+      .menu98-overlay {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.6);
+        z-index: 2000;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity .3s ease;
+      }
+      .menu98-overlay.open { opacity: 1; pointer-events: auto; }
+
+      /* side panel from the right */
+      .menu98 {
+        display: block;
+        position: fixed;
+        top: 0; right: 0;
+        width: 220px;
+        height: 100vh;
+        padding-top: 80px;
+        background: rgba(0,0,0,.95);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        box-shadow: -10px 0 40px rgba(0,204,255,.6);
+        transform: translateX(110%);
+        transition: transform .35s ease;
+        z-index: 2500;
+        overflow-y: auto;
+      }
+      .menu98.open { transform: translateX(0); }
+
+      .menu98 ul { list-style: none; margin: 0; padding: 0; }
+      .menu98 a,
+      .menu98 .work-toggle {
+        display: block;
+        padding: 15px 20px;
+        font-family: "Octuple Max", sans-serif;
+        font-weight: bold;
+        font-size: 24px;
+        color: red;
+        text-shadow: 3px 3px 6px blue;
+        text-decoration: none;
+        background: transparent;
+        cursor: pointer;
+        transition: all .3s;
+      }
+      .menu98 a:hover,
+      .menu98 a:active,
+      .menu98 .work-toggle:hover { background: #fff; color: #000; }
+      .menu98 a.current { text-decoration: underline; }
+
+      .menu98 .work-toggle .angel-icon { display: inline-block; margin-right: 8px; transition: transform .4s ease; }
+      .menu98 .work.active .work-toggle .angel-icon { transform: rotate(180deg); color: blue; }
+
+      .menu98 .submenu98 {
+        max-height: 0;
+        overflow: hidden;
+        opacity: 0;
+        transform: translateY(-10px);
+        transition: max-height .5s ease, opacity .3s ease, transform .3s ease;
+      }
+      .menu98 .work.active .submenu98 { max-height: 400px; opacity: 1; transform: translateY(0); }
+      .menu98 .submenu98 a { padding-left: 40px; font-size: 22px; }
+      .menu98 .submenu98 a:hover { transform: translateX(6px); }
+    }
+
+    /* ===== EXPLORER (project folders) ===== */
+    .explorer .window-body { margin: 3px; padding: 14px; background: #fff;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+    .address { display: flex; gap: 6px; align-items: center; margin: 4px 3px 0; font-size: 12px; }
+    .address span { flex: 1; padding: 3px 6px; background: #fff;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080; }
+    .projects { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 22px; }
+    .project { display: block; text-decoration: none; color: #000; padding: 6px; border: 1px dotted transparent; }
+    .project:hover, .project:focus { border-color: #000080; background: rgba(0,0,128,.08); outline: none; }
+    .project .thumb { position: relative; background: #000; aspect-ratio: 4 / 5; overflow: hidden;
+      box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff; }
+    .project .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .3s; }
+    .project:hover .thumb img { transform: scale(1.04); }
+    .project .folder-ico { position: absolute; left: 8px; bottom: 8px; font-size: 30px; filter: drop-shadow(0 1px 2px #000); }
+    .project .name { margin-top: 8px; text-align: center; font-size: 13px; font-weight: bold; }
+    .project .meta { text-align: center; font-size: 12px; color: #444; }
+    .project:hover .name { background: #000080; color: #fff; }
+    .status-bar { margin: 0 3px 3px; }
+    @media (max-width: 768px) {
+      .projects { grid-template-columns: 1fr; }
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 768px) {
+      .desktop {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        padding-bottom: 60px;
+      }
+      .side .window { position: static; }
+      .top nav { display: none; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .task { display: none; }
+    }
+  </style>
+</head>
+
+<body>
+
+<!-- ===== TOP BAR ===== -->
+<header class="top">
+  <div class="top-row">
+    <a class="logo" href="index.html">✧ <span>FASHION</span>.EXE</a>
+    <nav>
+      <a href="index.html">news</a>
+      <a href="contacts.html">about</a>
+      <a href="fashion.html">fashion</a>
+      <a href="leo.html">faces</a>
+      <a href="music.html">music</a>
+    </nav>
+  </div>
+  <div class="ticker">
+    <p>&gt;&gt; C:\FASHION // 2 projects found // further_review: ania + alyssa // intimacy + underground + editorial // art direction by yli // feel free to be a weirdo &lt;&lt;</p>
+  </div>
+</header>
+
+<!-- ===== MENU MOBILE (burger) ===== -->
+<button class="burger98" id="burger98" aria-label="Menu">☰</button>
+<div class="menu98-overlay" id="menu98-overlay"></div>
+<nav class="menu98" id="menu98">
+  <ul>
+    <li><a href="index.html">news</a></li>
+    <li><a href="contacts.html">about</a></li>
+    <li class="work active">
+      <div class="work-toggle"><span class="angel-icon">✧</span>work</div>
+      <ul class="submenu98">
+        <li><a href="fashion.html" class="current">Fashion</a></li>
+        <li><a href="leo.html">Faces</a></li>
+        <li><a href="music.html">Music</a></li>
+      </ul>
+    </li>
+  </ul>
+</nav>
+
+
+<!-- ===== DESKTOP ===== -->
+<main class="desktop" style="grid-template-columns: 1fr;">
+  <section>
+
+    <div class="window explorer">
+      <div class="title-bar">
+        <div class="title-bar-text">📁 C:\FASHION</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close" onclick="location.href='index.html'"></button>
+        </div>
+      </div>
+      <div class="address">Address <span>C:\FASHION\FURTHER_REVIEW\</span></div>
+      <div class="window-body">
+
+        <!-- Pour ajouter un projet : copie un bloc <a class="project">…</a> -->
+        <div class="projects">
+
+          <a class="project" href="alyssa.html">
+            <div class="thumb">
+              <img src="P1024266.jpg" alt="Further Review - Alyssa">
+              <span class="folder-ico">📁</span>
+            </div>
+            <div class="name">FURTHER REVIEW — ALYSSA</div>
+            <div class="meta">30.05.2026</div>
+          </a>
+
+          <a class="project" href="ania.html">
+            <div class="thumb">
+              <img src="IG-story-further-review-bears-no-logo-final.png" alt="Further Review - Ania">
+              <span class="folder-ico">📁</span>
+            </div>
+            <div class="name">FURTHER REVIEW — ANIA</div>
+            <div class="meta">03.2026</div>
+          </a>
+
+        </div>
+      </div>
+      <div class="status-bar">
+        <p class="status-bar-field">2 object(s)</p>
+        <p class="status-bar-field">Further Review — Anna Olszewska</p>
+      </div>
+    </div>
+
+  </section>
+</main>
+
+
+<!-- ===== TASKBAR ===== -->
+<footer class="taskbar">
+  <button class="start" onclick="location.href='index.html'">▶ start</button>
+  <button class="task">📁 FASHION.EXE</button>
+  <div class="clock" id="clock">00:00</div>
+</footer>
+
+
+<script>
+/* ----- taskbar clock ----- */
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+tick(); setInterval(tick, 30000);
+
+/* ----- burger menu (mobile) ----- */
+(function () {
+  const btn = document.getElementById("burger98");
+  const menu = document.getElementById("menu98");
+  const overlay = document.getElementById("menu98-overlay");
+  if (!btn || !menu || !overlay) return;
+
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    btn.classList.toggle("active", open);
+    btn.textContent = open ? "✕" : "☰";
+    document.body.style.overflow = open ? "hidden" : "";
+  }
+  btn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+  overlay.addEventListener("click", () => setMenu(false));
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  const work = menu.querySelector(".work");
+  if (work) work.querySelector(".work-toggle").addEventListener("click", () => work.classList.toggle("active"));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  window.addEventListener("resize", () => { if (window.innerWidth > 768) setMenu(false); });
+})();
+</script>
+
+</body>
+</html>

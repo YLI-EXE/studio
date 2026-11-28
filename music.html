@@ -6,34 +6,80 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>👽Yli's website — Music</title>
 
-  <!-- styles (same as the Ania page) -->
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="ania.css">
-
-  <!-- Mobile safety net: stacks text + photos on small screens -->
   <style>
-    .split-layout .image-block img {
-      display: block;
-      width: 100%;
-      height: auto;
+    /* ===== SETTINGS (easy to change) ===== */
+    :root {
+      --bg: #ffffff;        /* page background */
+      --text: #000000;      /* top bar text colour */
+      --gap: 0px;           /* space between photos (0 = collées, comme Temple Office) */
+      --bar: 48px;          /* height of the top bar */
     }
 
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    /* ===== TOP BAR ===== */
+    .top-bar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--bar);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 20px;
+      background: var(--bg);
+      z-index: 10;
+      font-size: 1.1rem;
+      font-weight: 900;
+      font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    .top-bar a {
+      color: var(--text);
+      text-decoration: none;
+    }
+    .top-bar a:hover { text-decoration: underline; }
+
+    /* ===== GALLERY — DESKTOP: horizontal row ===== */
+    .gallery {
+      display: flex;
+      flex-direction: row;
+      gap: var(--gap);
+      height: 100vh;
+      padding: calc(var(--bar) + 10px) 20px 20px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-behavior: smooth;
+      scrollbar-width: none;           /* hide scrollbar (Firefox) */
+    }
+    .gallery::-webkit-scrollbar { display: none; } /* hide scrollbar (Chrome/Safari) */
+
+    .gallery img {
+      display: block;
+      height: 100%;
+      width: auto;
+      flex-shrink: 0;
+      object-fit: contain;
+    }
+
+    /* ===== GALLERY — MOBILE: photos stacked, full width ===== */
     @media (max-width: 768px) {
-      .split-layout {
-        display: flex !important;
-        flex-direction: column !important;
+      .gallery {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+        padding: var(--bar) 0 0;   /* photos bord à bord, sans marge */
+        gap: 0;
       }
-      .split-layout .left-side,
-      .split-layout .right-side {
-        width: 100% !important;
-        max-width: 100% !important;
-      }
-      .split-layout .right-side {
-        order: -1;            /* text first on mobile, photos below */
-      }
-      .split-layout .text-sticky {
-        position: static !important;
-        height: auto !important;
+      .gallery img {
+        width: 100vw;
+        height: auto;
       }
     }
   </style>
@@ -41,122 +87,60 @@
 
 <body>
 
-<!-- 🔥 Y2K BURGER (mobile) -->
-<div class="burger">☰</div>
-<div class="menu-overlay"></div>
-
-<!-- MENU -->
-<nav class="menu-vertical">
-  <ul>
-    <li><a href="index.html">news</a></li>
-    <li><a href="news.html">intro</a></li>
-    <li><a href="contacts.html">about</a></li>
-
-    <li class="dropdown cyber">
-      <div class="dropdown-toggle">
-        <span class="angel-icon">✧</span>
-        work
-      </div>
-
-      <ul class="submenu">
-        <li><a href="ania.html">Ania</a></li>
-        <li><a href="leo.html">Leonardo</a></li>
-        <li><a href="music.html">Music</a></li>
-      </ul>
-    </li>
-  </ul>
-</nav>
-
-
-<!-- SPLIT LAYOUT -->
-<div class="split-layout">
-
-  <!-- LEFT SIDE = IMAGES -->
-  <!-- To add a photo: copy one image-block and change the src -->
-  <div class="left-side">
-
-    <div class="image-block">
-      <img src="nave-amiga-colours.jpg" alt="Nave Amiga - colours">
-    </div>
-
-    <div class="image-block">
-      <img src="nave-amiga-rouge-.jpg" alt="Nave Amiga - rouge">
-    </div>
-
-    <div class="image-block">
-      <img src="nave%20a%20miga%20B%26W" alt="Nave Amiga - black and white">
-    </div>
-
-  </div>
-
-
-  <!-- RIGHT SIDE = STICKY + SCROLL TEXT -->
-  <div class="right-side">
-
-    <div class="text-sticky">
-
-      <p class="ania-date">October 2026</p>
-
-      <h1>
-        <span>NAVE</span>
-        <span>AMIGA</span>
-      </h1>
-
-      <p class="ania-description">
-        Band shooting with three members of an experimental metal band.
-      </p>
-
-      <p>
-        Raw textures, colours, red lights and black &amp; white —
-        a little universe between noise and silence.
-      </p>
-
-      <div class="further-review">
-
-        <p>
-          <strong>Nave Amiga</strong> is an experimental metal band. In October I shot three of its members, looking for images as heavy and strange as their sound.
-        </p>
-
-        <p>
-          Between colour, red light and black &amp; white, each picture plays with contrast, tension and atmosphere.
-        </p>
-
-        <p>
-          <a href="index.html">⟵ Back to news</a>
-        </p>
-
-      </div>
-
-    </div>
-
-  </div>
-
+<!-- TOP BAR -->
+<div class="top-bar">
+  <a href="index.html">Nave Amiga</a>
+  <a href="index.html">Close</a>
 </div>
 
+<!-- GALLERY -->
+<!-- To add a photo: copy one <img> line and change the src -->
+<div class="gallery">
+  <img src="nave-amiga-colours.jpg" alt="Nave Amiga">
+  <img src="P1035383.jpg" alt="Nave Amiga">
+  <img src="P1035350.jpg" alt="Nave Amiga">
+  <img src="P1035515.jpg" alt="Nave Amiga">
+  <img src="P1035471.jpg" alt="Nave Amiga">
+  <img src="P1035417.jpg" alt="Nave Amiga">
+  <img src="P1035560-2.jpg" alt="Nave Amiga">
+</div>
 
-<!-- Dropdown "work" -->
+<!-- If a photo doesn't load, try other extensions (.JPG, .jpeg, .png...) -->
 <script>
-document.querySelectorAll(".cyber > .dropdown-toggle").forEach(function(toggle) {
-  toggle.addEventListener("click", function(e) {
-    e.preventDefault();
-    this.parentElement.classList.toggle("active");
+const exts = [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
+
+document.querySelectorAll(".gallery img").forEach((img) => {
+  const original = img.getAttribute("src");
+  const base = original.replace(/\.(jpe?g|png)$/i, "");
+  let tries = exts.map((e) => base + e).filter((u) => u !== original);
+
+  img.addEventListener("error", function retry() {
+    if (tries.length) {
+      img.src = tries.shift();
+    } else {
+      console.warn("Photo introuvable :", original);
+      img.style.display = "none";
+    }
   });
+
+  // already failed before this script ran
+  if (img.complete && img.naturalWidth === 0) {
+    img.dispatchEvent(new Event("error"));
+  }
 });
 </script>
 
-<!-- Burger menu mobile -->
+<!-- Desktop: the mouse wheel scrolls the photos sideways -->
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-  const burger = document.querySelector(".burger");
-  const menu = document.querySelector(".menu-vertical");
-  const overlay = document.querySelector(".menu-overlay");
-  if (!burger || !menu || !overlay) return;
-  burger.addEventListener("click", () => {
-    menu.classList.toggle("active");
-    overlay.classList.toggle("active");
-    burger.classList.toggle("active");
-  });
-});
+const gallery = document.querySelector(".gallery");
+
+gallery.addEventListener("wheel", (e) => {
+  if (window.innerWidth <= 768) return;              // mobile: normal scroll
+  if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+    e.preventDefault();
+    gallery.scrollLeft += e.deltaY;
+  }
+}, { passive: false });
 </script>
 
 </body>

@@ -102,6 +102,24 @@
 	  text-align: center;
 	}
 
+	/* --- Boutons CTA style "computer" (comme Leo / Nave Amiga) --- */
+	a.cta98 {
+	  display: inline-block;
+	  margin-top: 10px;
+	  padding: 8px 16px;
+	  background: #c0c0c0 !important;
+	  color: #000 !important;
+	  text-decoration: none;
+	  font: 13px "Pixelated MS Sans Serif", Arial, sans-serif;
+	  text-shadow: none;
+	  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+	  transition: none;
+	}
+	a.cta98:hover { color: #000080 !important; }
+	a.cta98:active {
+	  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+	}
+
 	/* --- Burger : caché sur ordi, propre sur mobile --- */
 	.burger { display: none; }
 	.menu-overlay { display: none; }
@@ -216,7 +234,6 @@
 <nav class="menu-vertical">
   <ul>
     <li><a href="index.html">news</a></li>
-    <li><a href="news.html">intro</a></li>
 	<li><a href="contacts.html">about</a></li>
     <li class="dropdown cyber">
       <div class="dropdown-toggle"><span class="angel-icon">✧</span> work</div>
@@ -308,7 +325,7 @@
     </p>
 
     <p>
-      <a href="music.html">➜ See the full shooting</a>
+      <a href="music.html" class="cta98">🖼 NAVE_AMIGA.EXE — see the full shooting ▶</a>
     </p>
   </div>
 
@@ -333,8 +350,6 @@
  <div class="ba2" id="ba-santa">
   <img class="ba2-after" src="SETTIMANA-SANTA-cover-hd-.After-test-versions.png" alt="Settimana Santa - after">
   <img class="ba2-before" src="SETTIMANA-SANTA-cover-hd-Before-V2.png" alt="Settimana Santa - before">
-  <span class="ba2-tag left">BEFORE</span>
-  <span class="ba2-tag right">AFTER</span>
   <div class="ba2-line"></div>
   <div class="ba2-knob">◀▶</div>
   <input type="range" min="0" max="100" value="50" aria-label="Before / after">
@@ -415,7 +430,7 @@ Supernova from London (HC), along with bands and influences from the Belgian har
 
   <div class="cover-text">
     <p>
-      <a href="leo.html">➜ See the full shooting</a>
+      <a href="leo.html" class="cta98">🖼 LEO.EXE — see the full shooting ▶</a>
     </p>
 
   </div>

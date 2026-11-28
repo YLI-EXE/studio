@@ -5,6 +5,175 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">	
 <title>👽Yli's website</title>
 	<link rel="stylesheet" type="text/css" href="styles.css">
+
+	<!-- ===== CORRECTIONS (prioritaires sur styles.css) ===== -->
+	<style>
+	/* --- Taille commune pour tous les visuels des news --- */
+	.cover-section img.visual-std,
+	.cover-section .visual-std {
+	  display: block;
+	  width: 100% !important;
+	  max-width: 600px !important;
+	  height: auto;
+	  margin: 0 auto 30px auto;
+	}
+	.cover-section img.square { border-radius: 0 !important; }
+	.visual-link { display: block; background: none !important; padding: 0; border: none; width: 100%; }
+
+	/* --- Before / After (Settimana Santa) --- */
+	.ba2 {
+	  position: relative;
+	  width: 100%;
+	  max-width: 600px;
+	  margin: 0 auto 30px;
+	  overflow: hidden;
+	  user-select: none;
+	  -webkit-user-select: none;
+	  touch-action: pan-y;
+	  --pos: 50%;
+	}
+	.ba2 img {
+	  display: block;
+	  width: 100%;
+	  height: auto;
+	  margin: 0;
+	  pointer-events: none;
+	}
+	.ba2 .ba2-before {
+	  position: absolute;
+	  inset: 0;
+	  height: 100%;
+	  object-fit: cover;
+	  clip-path: inset(0 calc(100% - var(--pos)) 0 0);
+	}
+	.ba2 .ba2-line {
+	  position: absolute;
+	  top: 0; bottom: 0;
+	  left: var(--pos);
+	  width: 3px;
+	  margin-left: -1.5px;
+	  background: #fff;
+	  box-shadow: 0 0 10px #00ccff;
+	  pointer-events: none;
+	}
+	.ba2 .ba2-knob {
+	  position: absolute;
+	  top: 50%;
+	  left: var(--pos);
+	  width: 46px; height: 46px;
+	  margin: -23px 0 0 -23px;
+	  border-radius: 50%;
+	  background: rgba(0,0,0,.7);
+	  border: 3px solid #fff;
+	  box-shadow: 0 0 14px #00ccff;
+	  color: #fff;
+	  font: bold 16px Arial, sans-serif;
+	  display: flex; align-items: center; justify-content: center;
+	  pointer-events: none;
+	}
+	.ba2 .ba2-tag {
+	  position: absolute;
+	  top: 12px;
+	  padding: 4px 10px;
+	  background: rgba(0,0,0,.65);
+	  color: #fff;
+	  font: bold 13px Arial, sans-serif;
+	  letter-spacing: 2px;
+	  pointer-events: none;
+	}
+	.ba2 .ba2-tag.left { left: 12px; }
+	.ba2 .ba2-tag.right { right: 12px; }
+	/* invisible range on top = works with mouse, finger and keyboard */
+	.ba2 input[type=range] {
+	  position: absolute;
+	  inset: 0;
+	  width: 100%; height: 100%;
+	  margin: 0;
+	  opacity: 0;
+	  cursor: ew-resize;
+	  -webkit-appearance: none;
+	  appearance: none;
+	  touch-action: pan-y;
+	}
+	.ba2-hint {
+	  color: #00ccff;
+	  font: 13px Arial, sans-serif;
+	  margin: -18px 0 20px;
+	  text-align: center;
+	}
+
+	/* --- Burger : caché sur ordi, propre sur mobile --- */
+	.burger { display: none; }
+	.menu-overlay { display: none; }
+	@media (max-width: 768px) {
+	  .burger {
+	    display: flex !important;
+	    align-items: center;
+	    justify-content: center;
+	    width: 46px; height: 46px;
+	    top: 16px !important; right: 16px !important;
+	    font-size: 26px !important;
+	    line-height: 1;
+	    color: #00ccff !important;
+	    background: rgba(0,0,0,.75);
+	    border: 2px solid lime;
+	    outline: none !important;
+	    box-shadow: 0 0 12px rgba(0,255,0,.5);
+	    border-radius: 0;
+	    transition: transform .3s ease;
+	    -webkit-tap-highlight-color: transparent;
+	  }
+	  .burger.active { transform: rotate(90deg); }
+	  .burger.active:hover { transform: rotate(90deg); }
+	  .menu-vertical { overflow-y: auto; }
+	  body.menu-open { overflow: hidden; }
+	}
+
+	/* --- Footer style "computer" (comme Leo / Nave Amiga) --- */
+	.footer98 {
+	  display: flex;
+	  align-items: center;
+	  gap: 8px;
+	  padding: 4px;
+	  margin: 0;
+	  background: #c0c0c0;
+	  box-shadow: inset 0 1px #fff, 0 -1px #808080;
+	  font: 12px "Pixelated MS Sans Serif", Arial, sans-serif;
+	  color: #000;
+	}
+	.footer98 .b98 {
+	  background: #c0c0c0;
+	  color: #000;
+	  border: none;
+	  padding: 4px 10px;
+	  font: inherit;
+	  box-shadow: inset -1px -1px #0a0a0a, inset 1px 1px #fff, inset -2px -2px #808080, inset 2px 2px #dfdfdf;
+	  cursor: pointer;
+	  white-space: nowrap;
+	}
+	.footer98 .b98:active {
+	  box-shadow: inset -1px -1px #fff, inset 1px 1px #0a0a0a, inset -2px -2px #dfdfdf, inset 2px 2px #808080;
+	}
+	.footer98 .start98 { font-weight: bold; }
+	.footer98 .task98 {
+	  flex: 1;
+	  overflow: hidden;
+	  text-overflow: ellipsis;
+	  white-space: nowrap;
+	  text-align: left;
+	  cursor: default;
+	}
+	.footer98 .clock98 {
+	  padding: 4px 10px;
+	  box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+	  white-space: nowrap;
+	}
+	.footer98 p { color: #000; margin: 0; }
+	@media (max-width: 768px) {
+	  .footer98 { flex-wrap: wrap; }
+	  .footer98 .task98 { order: 3; flex-basis: 100%; }
+	}
+	</style>
 	
 </head>
 
@@ -121,9 +290,8 @@
   </p>
 
   <!-- Photo principale Nave Amiga (change le src si tu préfères une autre photo) -->
-  <a href="music.html" style="display:block; background:none; border:none; padding:0; box-shadow:none;">
-    <img src="nave-amiga-colours.jpg" alt="Nave Amiga shooting"
-         style="display:block; width:100%; max-width:100%; height:auto; background:none; border:none; padding:0; box-shadow:none;">
+  <a href="music.html" class="visual-link">
+    <img src="nave-amiga-colours.jpg" alt="Nave Amiga shooting" class="visual-std square">
   </a>
 
   <div class="cover-text punk-text">
@@ -161,15 +329,17 @@
 
   <!-- BEFORE / AFTER SLIDER -->
 	
- <div class="ba-wrap">
-  <img class="ba-after" src="SETTIMANA-SANTA-cover-hd-Before-V2.png" alt="Settimana Santa - after">
-
-  <div class="ba-before">
-    <img src="SETTIMANA-SANTA-cover-hd-.After-test-versions.png" alt="Settimana Santa - before">
-  </div>
-
-  <div class="ba-line"></div>
-</div>
+ <!-- BEFORE à gauche, AFTER à droite : glisse la barre (souris ou doigt) -->
+ <div class="ba2" id="ba-santa">
+  <img class="ba2-after" src="SETTIMANA-SANTA-cover-hd-.After-test-versions.png" alt="Settimana Santa - after">
+  <img class="ba2-before" src="SETTIMANA-SANTA-cover-hd-Before-V2.png" alt="Settimana Santa - before">
+  <span class="ba2-tag left">BEFORE</span>
+  <span class="ba2-tag right">AFTER</span>
+  <div class="ba2-line"></div>
+  <div class="ba2-knob">◀▶</div>
+  <input type="range" min="0" max="100" value="50" aria-label="Before / after">
+ </div>
+ <p class="ba2-hint">⟷ drag to compare</p>
 	
 
   <div class="cover-text">
@@ -198,7 +368,7 @@
     Hardcore Night / Live Event Recap
   </p>
 
-  <img src="Berthold-city-cover-concert-paris-19-mars-vert.png" class="cover-image spin-on-scroll">
+  <img src="Berthold-city-cover-concert-paris-19-mars-vert.png" class="visual-std square spin-on-scroll" alt="Berthold City - Hardcore Night">
 
   <div class="cover-text punk-text">
     <p>
@@ -237,14 +407,16 @@ Supernova from London (HC), along with bands and influences from the Belgian har
       Took some inspiration from Jonti Wild’s work for Bring Me The Horizon
     </p>
 
-   <div class="march-photos">
+  </div>
 
-  <img src="P1022825.jpg" class="big-photo">
-  <img src="P1022860.jpg">
-  <img src="P1022908.jpg">
-  <img src="P1022959.jpg">
+  <a href="leo.html" class="visual-link">
+    <img src="P1022825.jpg" alt="Leonardo - garage shoot" class="visual-std square">
+  </a>
 
-</div>
+  <div class="cover-text">
+    <p>
+      <a href="leo.html">➜ See the full shooting</a>
+    </p>
 
   </div>
 
@@ -337,7 +509,7 @@ document.querySelectorAll('.march-slider').forEach(slider => {
   </p>
 
   <!-- Image de la cover -->
-  <img src="cover trafficanti d'arte purple .JPG" class="cover-image">
+  <img src="cover trafficanti d'arte purple .JPG" class="visual-std" alt="Trafficanti d'Arte cover">
 
   <!-- Texte détaillé en dessous -->
   <div class="cover-text">
@@ -355,59 +527,6 @@ document.querySelectorAll('.march-slider').forEach(slider => {
 </div>
 	  
 	
-	<!-- ================= ARTICLE 20 JANUARY ================= -->
-<div class="cover-section">
-
-  <div class="cover-date">20 January 2026</div>
-
-  <p class="cover-description">
-    Studio Atmosphere & Creative Process
-  </p>
-
-  <img src="studio-process.JPG" alt="Tattoo studio process" class="cover-image">
-
-  <div class="cover-text">
-    <p>
-      Inside the studio, every project begins with dialogue. Each design is carefully developed to reflect personal identity, symbolism, and harmony with the body’s natural structure.
-    </p>
-    <p>
-      The creative process blends geometry, symmetry and precision. Every line is intentional. Every dot carries rhythm.
-    </p>
-    <p>
-      More than a tattoo session, it becomes a collaborative artistic ritual.
-    </p>
-  </div>
-
-</div>
-  
-	  
-	 <!-- ================= ARTICLE 19 JANUARY ================= -->
-<div class="cover-section">
-
-  <div class="cover-date">19 January 2026</div>
-
-  <p class="cover-description">
-    Handcrafted Apparel Collection
-  </p>
-
-  <img src="handmade-apparel.JPG" alt="Handcrafted apparel" class="cover-image">
-
-  <div class="cover-text">
-    <p>
-      The apparel collection reflects the same philosophy as the tattoo work: precision, balance, and intention.
-    </p>
-    <p>
-      Each garment is handmade, carefully constructed to highlight form and movement. Fabrics are selected with attention to texture and durability.
-    </p>
-    <p>
-      A wearable extension of the studio’s artistic universe.
-    </p>
-  </div>
-
-</div> 
-	  
-	
-
 
 <!-- Titre : code de clôture pour figer le contenu -->
 		</div>
@@ -416,18 +535,13 @@ document.querySelectorAll('.march-slider').forEach(slider => {
 	
 <!--	Pied de page -->
 	
-	<footer>
-		<p>
-		
-		Copyright Yli &copy;- 2021-2026 - All rights reserved
-		</p>
-	
+	<!-- Footer style "computer" -->
+	<footer class="footer98">
+	  <button class="b98 start98" onclick="window.scrollTo({top:0, behavior:'smooth'})">▶ start</button>
+	  <button class="b98 task98">✧ YLI.EXE — feel free to be a weirdo !</button>
+	  <p>© Yli 2021-2026 — All rights reserved</p>
+	  <div class="clock98" id="clock98">00:00</div>
 	</footer>
-	
-	
-	
-	<p class="Bienvenue">  Feel free to be a weirdo !
-	</p>
 	
 	
 	
@@ -497,11 +611,24 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (!burger || !menu || !overlay) return;
 
-  burger.addEventListener("click", () => {
-    menu.classList.toggle("active");
-    overlay.classList.toggle("active");
-    burger.classList.toggle("active"); // 🔥 this triggers rotation
-  });
+  function setMenu(open) {
+    menu.classList.toggle("active", open);
+    overlay.classList.toggle("active", open);
+    burger.classList.toggle("active", open);
+    document.body.classList.toggle("menu-open", open);
+    burger.textContent = open ? "✕" : "☰";
+  }
+
+  burger.addEventListener("click", () => setMenu(!menu.classList.contains("active")));
+
+  // close when tapping outside the menu
+  overlay.addEventListener("click", () => setMenu(false));
+
+  // close when choosing a page
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+
+  // close if the screen becomes desktop size
+  window.addEventListener("resize", () => { if (window.innerWidth > 768) setMenu(false); });
 
 });
 </script>
@@ -517,6 +644,29 @@ if (window.innerWidth <= 768) {
 }
 </script>
 <!-- Script for burger image intro  MOBILE responsive FIN -->
+
+<!-- Before / After Settimana Santa (souris + doigt + clavier) -->
+<script>
+document.querySelectorAll(".ba2").forEach(box => {
+  const range = box.querySelector("input[type=range]");
+  const set = v => box.style.setProperty("--pos", v + "%");
+  range.addEventListener("input", () => set(range.value));
+  set(range.value);
+});
+</script>
+
+<!-- Footer clock -->
+<script>
+(function () {
+  const el = document.getElementById("clock98");
+  if (!el) return;
+  const tick = () => {
+    const d = new Date();
+    el.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+  };
+  tick(); setInterval(tick, 30000);
+})();
+</script>
 
 	
 </body>

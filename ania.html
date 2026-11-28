@@ -3,118 +3,508 @@
 
 <head>
   <meta charset="UTF-8">
-  <title>Ania Gallery</title>
-
-  <!-- styles -->
-  <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="ania.css">
-
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ANIA.EXE — Further Review — Yli's website</title>
+
+  <!-- Windows 98 look -->
+  <link rel="stylesheet" href="https://unpkg.com/98.css">
+
+  <style>
+    /* ===== FONT (same as the main page) =====
+       local() = police installée sur l'ordi
+       url()   = fichier de police uploadé sur GitHub (même dossier) */
+    @font-face {
+      font-family: "Octuple Max";
+      src: local("Octuple Max"), local("OctupleMax"),
+           url("octuple-max.woff2") format("woff2"),
+           url("octuple-max.ttf") format("truetype"),
+           url("octuple-max.otf") format("opentype");
+      font-display: swap;
+    }
+
+    /* Octuple Max only on: top menu + bottom "ANIA.EXE — gallery" */
+    .top nav a,
+    .taskbar .task {
+      font-family: "Octuple Max", "Pixelated MS Sans Serif", Arial, sans-serif !important;
+    }
+
+    /* ===== SETTINGS ===== */
+    :root {
+      --desktop: #008080;     /* desktop background (teal Win98) */
+      --neon: #39ff14;        /* cyborg green */
+      --scan: rgba(0, 0, 0, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--desktop);
+      font-family: "Pixelated MS Sans Serif", Arial, sans-serif;
+    }
+
+    /* CRT scanlines over the whole screen */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(to bottom, transparent 0 2px, var(--scan) 2px 3px);
+      z-index: 999;
+    }
+
+    a { color: inherit; }
+
+    /* ===== TOP BAR ===== */
+    .top {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: #c0c0c0;
+      border-bottom: 2px solid #808080;
+      box-shadow: inset 0 1px #fff;
+    }
+    .top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 6px 10px;
+    }
+    .logo {
+      font-weight: bold;
+      font-size: 14px;
+      letter-spacing: 1px;
+      text-decoration: none;
+    }
+    .logo span { color: #000080; }
+    .top nav a {
+      font-size: 12px;
+      margin-left: 14px;
+      text-decoration: none;
+    }
+    .top nav a:hover { text-decoration: underline; }
+
+    .ticker {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 12px;
+      padding: 3px 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .ticker p {
+      display: inline-block;
+      margin: 0;
+      padding-left: 100%;
+      animation: ticker 22s linear infinite;
+    }
+    @keyframes ticker { to { transform: translateX(-100%); } }
+
+    /* ===== LAYOUT ===== */
+    .desktop {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      padding: 18px;
+      padding-bottom: 60px;   /* room for taskbar */
+    }
+
+    /* left: file tree */
+    .side .window { position: sticky; top: 90px; }
+    .tree-view { margin: 0; }
+    .tree-view a { text-decoration: none; }
+    .tree-view a:hover { text-decoration: underline; }
+
+    /* console */
+    .console {
+      background: #000;
+      color: var(--neon);
+      font-family: "Courier New", monospace;
+      font-size: 13px;
+      line-height: 1.5;
+      padding: 10px 12px;
+      min-height: 120px;
+      white-space: pre-wrap;
+      text-shadow: 0 0 4px var(--neon);
+    }
+    .cursor {
+      display: inline-block;
+      width: 8px;
+      background: var(--neon);
+      animation: blink 1s steps(1) infinite;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+
+    /* ===== README (Notepad) ===== */
+    .readme { margin-top: 18px; }
+    .readme-body {
+      margin: 3px;
+      padding: 12px 14px;
+      background: #fff;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+      font-size: 13px;
+      line-height: 1.55;
+      max-height: 260px;
+      overflow-y: auto;
+    }
+    .readme-body p { margin: 0 0 10px; }
+
+    /* ===== PHOTO GRID ===== */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .photo-window .window-body {
+      margin: 3px;
+      padding: 0;
+      background: #000;
+      cursor: zoom-in;
+    }
+    .photo-window img {
+      display: block;
+      width: 100%;
+      height: auto;
+      filter: contrast(1.05);
+      transition: filter .2s;
+    }
+    .photo-window img:hover {
+      filter: contrast(1.15) saturate(1.2) drop-shadow(0 0 6px var(--neon));
+    }
+    .title-bar-text { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ===== VIEWER (big photo) ===== */
+    .viewer {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, .75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .viewer.open { display: flex; }
+    .viewer .window { max-width: 95vw; max-height: 92vh; display: flex; flex-direction: column; }
+    .viewer .window-body {
+      margin: 3px;
+      background: #000;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .viewer img {
+      max-width: 100%;
+      max-height: calc(92vh - 90px);
+      object-fit: contain;
+    }
+    .viewer-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px;
+    }
+
+    /* ===== TASKBAR ===== */
+    .taskbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 4px;
+      background: #c0c0c0;
+      box-shadow: inset 0 1px #fff, 0 -1px #808080;
+    }
+    .start { font-weight: bold; min-width: 80px; }
+    .task {
+      flex: 1;
+      text-align: left;
+      max-width: 220px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .clock {
+      padding: 3px 10px;
+      font-size: 12px;
+      box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
+    }
+
+    /* ===== MOBILE ===== */
+    @media (max-width: 768px) {
+      .desktop {
+        grid-template-columns: 1fr;
+        padding: 10px;
+        padding-bottom: 60px;
+      }
+      .side .window { position: static; }
+      .top nav { display: none; }
+      .grid { grid-template-columns: 1fr; gap: 12px; }
+      .task { display: none; }
+    }
+  </style>
 </head>
 
 <body>
 
-<!-- MENU -->
-<nav class="menu-vertical">
-  <ul>
-    <li><a href="index.html">news</a></li>
-    <li><a href="news.html">intro</a></li>
-
-    <li class="dropdown cyber">
-      <div class="dropdown-toggle">
-        <span class="angel-icon">✧</span>
-        work
-      </div>
-
-      <ul class="submenu">
-        <li><a href="furtherreview.html">Ania</a></li>
-        <li><a href="leo.html">Leonardo</a></li>
-        <li><a href="html/autre.html">AutrePage</a></li>
-      </ul>
-    </li>
-
-    <li><a href="contacts.html">cv</a></li>
-  </ul>
-</nav>
-
-
-<!-- SPLIT LAYOUT -->
-<div class="split-layout">
-
-  <!-- LEFT SIDE = IMAGES -->
-  <div class="left-side">
-
-    <div class="image-block">
-      <img src="IG-story-further-review-bears-no-logo-final.png" alt="">
-    </div>
-
-    <div class="image-block">
-      <img src="IMG_0936.jpg" alt="">
-    </div>
-
-    <div class="image-block">
-      <img src="Further review field of spring flowers 206268 V2.PNG" alt="">
-    </div>
-
- <div class="image-block">
-      <img src="IMG_0990.jpg" alt="">
-    </div>
-    
-    <div class="image-block">
-      <img src="IMG_1831.jpg" alt="">
-    </div>
-
-    <div class="image-block">
-      <img src="IMG_0913.jpg" alt="">
-    </div>
-
+<!-- ===== TOP BAR ===== -->
+<header class="top">
+  <div class="top-row">
+    <a class="logo" href="index.html">✧ <span>ANIA</span>.EXE</a>
+    <nav>
+      <a href="index.html">news</a>
+      <a href="contacts.html">about</a>
+      <a href="leo.html">leonardo</a>
+      <a href="music.html">music</a>
+    </nav>
   </div>
+  <div class="ticker">
+    <p>&gt;&gt; ania // further_review.exe // visual diary 03.2026 // intimacy + underground + editorial // art direction by yli // feel free to be a weirdo &lt;&lt;</p>
+  </div>
+</header>
 
 
-  <!-- RIGHT SIDE = STICKY + SCROLL TEXT -->
-  <div class="right-side">
+<!-- ===== DESKTOP ===== -->
+<main class="desktop">
 
-    <div class="text-sticky">
-
-      <p class="ania-date">March 2026</p>
-
-   <h1>
-  <span>FURTHER</span>
-  <span>REVIEW</span>
-</h1>
-
-      <p class="ania-description">
-        Visual diary between intimacy,
-        underground culture and editorial photography.
-      </p>
-
-      <p>
-        A series exploring texture, movement,
-        softness and raw digital aesthetics.
-      </p>
-
-      <!-- EDITORIAL TEXT (NOW CORRECTLY ON RIGHT SIDE) -->
-      <div class="further-review">
-
-        <p>
-          <strong>Further Review</strong> is a Polish ready-to-wear fashion brand founded by A&gt;O. I collaborate on developing its visual universe, including art direction, editorial shoots, and conceptual graphic content for newsletters.
-        </p>
-
-        <p>
-          It is a space where fashion, storytelling, and visual experimentation intersect. I approach it as a creative field of expression, working across image-making and narrative design to build a cohesive and evolving identity.
-        </p>
-
-        <p>
-          This collaboration allows me to explore both artistic direction and graphic composition within a contemporary fashion context, bridging creative vision with communication design.
-        </p>
-
+  <!-- LEFT: file tree -->
+  <aside class="side">
+    <div class="window">
+      <div class="title-bar">
+        <div class="title-bar-text">C:\ANIA_SYSTEM</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Close" onclick="location.href='index.html'"></button>
+        </div>
       </div>
+      <div class="window-body">
+        <ul class="tree-view">
+          <li>📁 ANIA_SYSTEM
+            <ul>
+              <li>
+                <details open>
+                  <summary>📁 shootings</summary>
+                  <ul>
+                    <li><a href="#photos">🖼 further_review_03.26</a></li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>📁 specs</summary>
+                  <ul>
+                    <li>brand: FURTHER REVIEW</li>
+                    <li>type: ready-to-wear (PL)</li>
+                    <li>founder: Anna Olszewska</li>
+                    <li>role: art direction</li>
+                    <li>status: <span style="color:green">ONLINE</span></li>
+                  </ul>
+                </details>
+              </li>
+              <li>
+                <details>
+                  <summary>📁 yli.net</summary>
+                  <ul>
+                    <li><a href="index.html">news</a></li>
+                    <li><a href="leo.html">leonardo</a></li>
+                    <li><a href="music.html">music</a></li>
+                  </ul>
+                </details>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </aside>
 
+
+  <!-- RIGHT: console + photos -->
+  <section>
+
+    <div class="window">
+      <div class="title-bar">
+        <div class="title-bar-text">cyborg_terminal.exe</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="console" id="console"></div>
     </div>
 
-  </div>
+    <!-- README : texte Further Review -->
+    <div class="window readme">
+      <div class="title-bar">
+        <div class="title-bar-text">readme.txt — Notepad</div>
+        <div class="title-bar-controls">
+          <button aria-label="Minimize"></button>
+          <button aria-label="Maximize"></button>
+          <button aria-label="Close"></button>
+        </div>
+      </div>
+      <div class="window-body readme-body">
+        <p><strong>FURTHER REVIEW</strong> — March 2026</p>
+        <p><em>Visual diary between intimacy, underground culture and editorial photography. A series exploring texture, movement, softness and raw digital aesthetics.</em></p>
+        <p><strong>Further Review</strong> is a Polish ready-to-wear fashion brand founded by Anna Olszewska. I collaborate on developing its visual universe, including art direction, editorial shoots, and conceptual graphic content for newsletters.</p>
+        <p>It is a space where fashion, storytelling, and visual experimentation intersect. I approach it as a creative field of expression, working across image-making and narrative design to build a cohesive and evolving identity.</p>
+        <p>This collaboration allows me to explore both artistic direction and graphic composition within a contemporary fashion context, bridging creative vision with communication design.</p>
+      </div>
+    </div>
 
+    <!-- Photos are generated from the PHOTOS list in the script below -->
+    <div class="grid" id="photos"></div>
+
+  </section>
+
+</main>
+
+
+<!-- ===== VIEWER (opens on click) ===== -->
+<div class="viewer" id="viewer">
+  <div class="window">
+    <div class="title-bar">
+      <div class="title-bar-text" id="viewer-title">photo.jpg</div>
+      <div class="title-bar-controls">
+        <button aria-label="Close" id="viewer-close"></button>
+      </div>
+    </div>
+    <div class="window-body">
+      <img id="viewer-img" src="" alt="Further Review">
+    </div>
+    <div class="viewer-nav">
+      <button id="prev">◀ prev</button>
+      <button id="next">next ▶</button>
+    </div>
+  </div>
 </div>
+
+
+<!-- ===== TASKBAR ===== -->
+<footer class="taskbar">
+  <button class="start" onclick="location.href='index.html'">▶ start</button>
+  <button class="task">🖼 ANIA.EXE — gallery</button>
+  <div class="clock" id="clock">00:00</div>
+</footer>
+
+
+<script>
+/* =====================================================
+   📸 TES PHOTOS : ajoute / enlève des noms ici
+   (même dossier que ania.html sur GitHub)
+   ===================================================== */
+const PHOTOS = [
+  "IG-story-further-review-bears-no-logo-final.png",
+  "IMG_0936.jpg",
+  "Further review field of spring flowers 206268 V2.PNG",
+  "IMG_0990.jpg",
+  "IMG_1831.jpg",
+  "IMG_0913.jpg",
+  // "NOUVELLE-PHOTO.jpg",
+];
+
+/* Nom affiché sur chaque photo : A1, A2, A3... */
+const PREFIX = "A";
+
+/* ----- build the photo windows ----- */
+const grid = document.getElementById("photos");
+const exts = [".jpg", ".JPG", ".jpeg", ".JPEG", ".png", ".PNG"];
+
+PHOTOS.forEach((name, i) => {
+  const win = document.createElement("div");
+  win.className = "window photo-window";
+  win.innerHTML = `
+    <div class="title-bar">
+      <div class="title-bar-text">${PREFIX}${i + 1}</div>
+      <div class="title-bar-controls">
+        <button aria-label="Minimize"></button>
+        <button aria-label="Maximize"></button>
+        <button aria-label="Close"></button>
+      </div>
+    </div>
+    <div class="window-body"><img alt="Further Review" loading="lazy"></div>`;
+
+  const img = win.querySelector("img");
+  const base = name.replace(/\.(jpe?g|png)$/i, "");
+  const tries = exts.map(e => base + e).filter(u => u !== name);
+
+  // if the file doesn't load, try .JPG / .jpeg / .png...
+  img.addEventListener("error", () => {
+    if (tries.length) img.src = encodeURI(tries.shift());
+    else { console.warn("Photo introuvable :", name); win.style.display = "none"; }
+  });
+  img.src = encodeURI(name);
+
+  win.querySelector(".window-body").addEventListener("click", () => openViewer(i));
+  win.querySelector('[aria-label="Maximize"]').addEventListener("click", () => openViewer(i));
+  win.querySelector('[aria-label="Close"]').addEventListener("click", () => win.style.display = "none");
+
+  grid.appendChild(win);
+});
+
+/* ----- viewer ----- */
+const viewer = document.getElementById("viewer");
+const vImg = document.getElementById("viewer-img");
+const vTitle = document.getElementById("viewer-title");
+let current = 0;
+
+function openViewer(i) {
+  current = (i + PHOTOS.length) % PHOTOS.length;
+  const shown = grid.children[current].querySelector("img").src;
+  vImg.src = shown;
+  vTitle.textContent = PREFIX + (current + 1);
+  viewer.classList.add("open");
+}
+function closeViewer() { viewer.classList.remove("open"); }
+
+document.getElementById("viewer-close").onclick = closeViewer;
+document.getElementById("prev").onclick = () => openViewer(current - 1);
+document.getElementById("next").onclick = () => openViewer(current + 1);
+viewer.addEventListener("click", e => { if (e.target === viewer) closeViewer(); });
+document.addEventListener("keydown", e => {
+  if (!viewer.classList.contains("open")) return;
+  if (e.key === "Escape") closeViewer();
+  if (e.key === "ArrowLeft") openViewer(current - 1);
+  if (e.key === "ArrowRight") openViewer(current + 1);
+});
+
+/* ----- cyborg terminal (typing effect) ----- */
+const lines = [
+  "> booting FURTHER_REVIEW.SYS ...",
+  "> brand ................... FURTHER REVIEW (PL)",
+  "> mode .................... visual diary // 03.2026",
+  "> keywords ................ texture, movement, softness",
+  "> loading " + PHOTOS.length + " visual files ... OK",
+  "> status: ONLINE. click a photo to open it."
+];
+const out = document.getElementById("console");
+let l = 0, c = 0;
+
+(function type() {
+  if (l >= lines.length) { out.innerHTML += '<span class="cursor">&nbsp;</span>'; return; }
+  if (c <= lines[l].length) {
+    out.textContent = lines.slice(0, l).join("\n") + (l ? "\n" : "") + lines[l].slice(0, c);
+    c++;
+    setTimeout(type, 28);
+  } else { l++; c = 0; setTimeout(type, 250); }
+})();
+
+/* ----- taskbar clock ----- */
+function tick() {
+  const d = new Date();
+  document.getElementById("clock").textContent =
+    String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+}
+tick(); setInterval(tick, 30000);
+</script>
 
 </body>
 </html>

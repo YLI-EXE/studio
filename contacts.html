@@ -2,6 +2,7 @@
 <html>
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Contactez-nous</title>
 
 <!-- Main CSS -->
@@ -9,12 +10,46 @@
 
 <!-- Contact page CSS -->
 <link rel="stylesheet" type="text/css" href="contact.css">
+
+<!-- ===== CORRECTION BURGER (caché sur ordi, propre sur mobile) ===== -->
+<style>
+.burger { display: none; }
+.menu-overlay { display: none; }
+
+@media (max-width: 768px) {
+  .burger {
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    width: 46px; height: 46px;
+    top: 16px !important; right: 16px !important;
+    z-index: 3000;
+    font-size: 26px !important;
+    line-height: 1;
+    color: #00ccff !important;
+    background: rgba(0,0,0,.75);
+    border: 2px solid lime;
+    outline: none !important;
+    box-shadow: 0 0 12px rgba(0,255,0,.5);
+    border-radius: 0;
+    cursor: pointer;
+    transition: transform .3s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .burger.active,
+  .burger.active:hover { transform: rotate(90deg); }
+  .menu-vertical { overflow-y: auto; }
+  body.menu-open { overflow: hidden; }
+}
+</style>
 </head>
 
 <body class="contact-page">
 
 <div class="burger">☰</div>
-	
+<div class="menu-overlay"></div>
+
 <header class="hero-header">
   <div class="intergalactic-time">
     <div class="time-label">INTERGALACTIC TIME</div>
@@ -26,14 +61,13 @@
 <nav class="menu-vertical">
   <ul>
     <li><a href="index.html">news</a></li>
-    <li><a href="news.html">intro</a></li>
     <li><a href="contacts.html">about</a></li>
     <li class="dropdown cyber">
       <div class="dropdown-toggle"><span class="angel-icon">✧</span> work</div>
       <ul class="submenu">
-        <li><a href="ania.html">Ania</a></li>
-        <li><a href="leo.html">Leonardo</a></li>
-        <li><a href="work/autre.html">AutrePage</a></li>
+        <li><a href="ania.html">Fashion</a></li>
+        <li><a href="leo.html">Faces</a></li>
+        <li><a href="music.html">Music</a></li>
       </ul>
     </li>
   </ul>
@@ -84,7 +118,7 @@ Her work is driven by a continuous need to create — where art, emotion, and ex
 <!-- Additional image -->
 <img src="liz taylor.png" alt="Liz Taylor" class="left-image">
 
-<!-- Navicelle spaziali-->	
+<!-- Navicelle spaziali-->
 <div class="spaceship s1">
   <img src="space_ship_-removebg-preview.png" alt="ship">
 </div>
@@ -96,8 +130,8 @@ Her work is driven by a continuous need to create — where art, emotion, and ex
 <div class="spaceship s3">
   <img src="space_ship_-removebg-preview.png" alt="ship">
 </div>
-	
-	
+
+
 <!-- Dropdown menu JS -->
 <script>
 document.querySelectorAll(".cyber > .dropdown-toggle").forEach(function(toggle) {
@@ -108,13 +142,29 @@ document.querySelectorAll(".cyber > .dropdown-toggle").forEach(function(toggle) 
 });
 </script>
 
-<!-- cache hide burger menu sur mobile-->
+<!-- Burger menu mobile -->
 <script>
-document.querySelector(".burger").addEventListener("click", function () {
-  document.querySelector(".menu-vertical").classList.toggle("active");
-});
-</script>	
-	
+(function () {
+  const burger = document.querySelector(".burger");
+  const menu = document.querySelector(".menu-vertical");
+  const overlay = document.querySelector(".menu-overlay");
+  if (!burger || !menu || !overlay) return;
+
+  function setMenu(open) {
+    menu.classList.toggle("active", open);
+    overlay.classList.toggle("active", open);
+    burger.classList.toggle("active", open);
+    document.body.classList.toggle("menu-open", open);
+    burger.textContent = open ? "✕" : "☰";
+  }
+
+  burger.addEventListener("click", () => setMenu(!menu.classList.contains("active")));
+  overlay.addEventListener("click", () => setMenu(false));
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  window.addEventListener("resize", () => { if (window.innerWidth > 768) setMenu(false); });
+})();
+</script>
+
 
 <script>
 function updateClock() {
@@ -128,7 +178,7 @@ function updateClock() {
 
 setInterval(updateClock, 1000);
 updateClock();
-</script>	
-	
+</script>
+
 </body>
 </html>

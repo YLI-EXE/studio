@@ -237,6 +237,63 @@
       box-shadow: inset -1px -1px #fff, inset 1px 1px #808080;
     }
 
+    /* ===== BURGER MOBILE ===== */
+    .burger98 { display: none; }
+    .menu98, .menu98-overlay { display: none; }
+
+    @media (max-width: 768px) {
+      .burger98 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 42px; height: 42px;
+        min-width: 0;
+        min-height: 0;
+        padding: 0;
+        font-size: 24px;
+        line-height: 1;
+        color: #00ccff;
+        background: rgba(0,0,0,.85);
+        border: 2px solid lime;
+        box-shadow: 0 0 10px rgba(0,255,0,.5);
+        cursor: pointer;
+        transition: transform .3s ease;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .burger98:focus { outline: none; }
+      .burger98.active { transform: rotate(90deg); }
+
+      .menu98-overlay.open {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(0,0,0,.45);
+        z-index: 140;
+      }
+      .menu98.open {
+        display: block;
+        position: fixed;
+        top: 78px;
+        right: 8px;
+        width: min(260px, calc(100vw - 16px));
+        z-index: 150;
+      }
+      .menu98 .window-body { margin: 0; padding: 4px; }
+      .menu98 ul { list-style: none; margin: 0; padding: 0; }
+      .menu98 li a {
+        display: block;
+        padding: 12px 14px;
+        font-size: 18px;
+        text-decoration: none;
+        color: #000;
+        font-family: "Octuple Max", "Pixelated MS Sans Serif", Arial, sans-serif;
+      }
+      .menu98 li a:hover,
+      .menu98 li a:active { background: #000080; color: #fff; }
+      .menu98 li + li { border-top: 1px solid #808080; box-shadow: 0 1px #fff inset; }
+      .menu98 .current { background: #000080; color: #fff; }
+    }
+
     /* ===== MOBILE ===== */
     @media (max-width: 768px) {
       .desktop {
@@ -265,11 +322,32 @@
       <a href="leo.html">faces</a>
       <a href="music.html">music</a>
     </nav>
+    <button class="burger98" id="burger98" aria-label="Menu">☰</button>
   </div>
   <div class="ticker">
     <p>&gt;&gt; ania // further_review.exe // visual diary 03.2026 // intimacy + underground + editorial // art direction by yli // feel free to be a weirdo &lt;&lt;</p>
   </div>
 </header>
+
+<!-- ===== MENU MOBILE (burger) ===== -->
+<div class="menu98-overlay" id="menu98-overlay"></div>
+<div class="window menu98" id="menu98">
+  <div class="title-bar">
+    <div class="title-bar-text">menu.exe</div>
+    <div class="title-bar-controls">
+      <button aria-label="Close" id="menu98-close"></button>
+    </div>
+  </div>
+  <div class="window-body">
+    <ul>
+        <li><a href="index.html">📰 news</a></li>
+        <li><a href="contacts.html">👽 about</a></li>
+        <li><a href="ania.html" class="current">👗 fashion</a></li>
+        <li><a href="leo.html">🙂 faces</a></li>
+        <li><a href="music.html">🎵 music</a></li>
+    </ul>
+  </div>
+</div>
 
 
 <!-- ===== DESKTOP ===== -->
@@ -506,6 +584,27 @@ function tick() {
     String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
 }
 tick(); setInterval(tick, 30000);
+
+/* ----- burger menu (mobile) ----- */
+(function () {
+  const btn = document.getElementById("burger98");
+  const menu = document.getElementById("menu98");
+  const overlay = document.getElementById("menu98-overlay");
+  if (!btn || !menu || !overlay) return;
+
+  function setMenu(open) {
+    menu.classList.toggle("open", open);
+    overlay.classList.toggle("open", open);
+    btn.classList.toggle("active", open);
+    btn.textContent = open ? "✕" : "☰";
+  }
+  btn.addEventListener("click", () => setMenu(!menu.classList.contains("open")));
+  overlay.addEventListener("click", () => setMenu(false));
+  document.getElementById("menu98-close").addEventListener("click", () => setMenu(false));
+  menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => setMenu(false)));
+  document.addEventListener("keydown", e => { if (e.key === "Escape") setMenu(false); });
+  window.addEventListener("resize", () => { if (window.innerWidth > 768) setMenu(false); });
+})();
 </script>
 
 </body>
